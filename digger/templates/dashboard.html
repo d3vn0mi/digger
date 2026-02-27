@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digger - Investigation Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="logo">&#x1F50D;</span> Digger
+    </div>
+    <div class="nav-links">
+        <a href="/" class="active">Dashboard</a>
+        <a href="/api/sources" target="_blank">Sources</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <!-- Search Panel -->
+    <section class="search-panel">
+        <h2>New Search</h2>
+        <form id="searchForm" class="search-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="johndoe">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone" placeholder="+1234567890">
+                </div>
+                <div class="form-group">
+                    <label for="company">Company</label>
+                    <input type="text" id="company" name="company" placeholder="Acme Corp">
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" placeholder="New York, NY">
+                </div>
+                <div class="form-group">
+                    <label for="domain">Domain</label>
+                    <input type="text" id="domain" name="domain" placeholder="example.com">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="searchBtn">
+                    Search All Sources
+                </button>
+            </div>
+            <div id="searchStatus" class="search-status" style="display:none;"></div>
+        </form>
+    </section>
+
+    <!-- Results -->
+    <section class="profiles-section">
+        <div class="section-header">
+            <h2>Saved Profiles <span class="badge">{{ total_profiles }}</span></h2>
+            <div class="search-filter">
+                <input type="text" id="filterInput" placeholder="Filter profiles..." onkeyup="filterProfiles()">
+            </div>
+        </div>
+
+        <div id="profilesList" class="profiles-grid">
+            {% for profile in profiles %}
+            <div class="profile-card" data-name="{{ profile.display_name|lower }}" data-id="{{ profile.id }}">
+                <div class="profile-card-header">
+                    <h3>{{ profile.display_name }}</h3>
+                    <span class="profile-id">{{ profile.id[:8] }}</span>
+                </div>
+                <div class="profile-card-body">
+                    <div class="stat-row">
+                        <span class="stat-label">Emails</span>
+                        <span class="stat-value">{{ profile.emails|length }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Social Profiles</span>
+                        <span class="stat-value">{{ profile.social_profiles|length }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Sources</span>
+                        <span class="stat-value">{{ profile.source_count }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Data Points</span>
+                        <span class="stat-value">{{ profile.data_points_count }}</span>
+                    </div>
+                    {% if profile.emails %}
+                    <div class="profile-emails">
+                        {% for email in profile.emails[:2] %}
+                        <span class="email-tag">{{ email.email }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if profile.social_profiles %}
+                    <div class="profile-socials">
+                        {% for sp in profile.social_profiles[:4] %}
+                        <span class="social-tag">{{ sp.platform }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="profile-card-actions">
+                    <a href="/profile/{{ profile.id }}" class="btn btn-sm">View Report</a>
+                    <a href="/api/profiles/{{ profile.id }}/json" class="btn btn-sm btn-outline" target="_blank">JSON</a>
+                    <button class="btn btn-sm btn-danger" onclick="deleteProfile('{{ profile.id }}')">Delete</button>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if not profiles %}
+            <div class="empty-state">
+                <p>No profiles yet. Run a search to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+</main>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
