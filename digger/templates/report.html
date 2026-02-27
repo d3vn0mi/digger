@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigation Report: {{ profile.display_name }}</title>
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .report-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .report-header h1 { font-size: 2em; margin-bottom: 8px; }
+        .report-header .subtitle { opacity: 0.8; font-size: 0.95em; }
+        .report-header .meta {
+            margin-top: 16px;
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 24px; }
+        .section {
+            background: var(--card-bg);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .section-header {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        .section-body { padding: 20px; }
+        .field { margin-bottom: 12px; }
+        .field-label {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .field-value { margin-top: 2px; }
+        .tag {
+            display: inline-block;
+            background: #e8f4fd;
+            color: var(--accent);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin: 2px 4px 2px 0;
+        }
+        .tag.breach {
+            background: #fde8e8;
+            color: #c0392b;
+        }
+        .tag.source {
+            background: #e8fde8;
+            color: #27ae60;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+        tr:last-child td { border-bottom: none; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .social-card {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .social-card .platform {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .social-card .stats { font-size: 0.85em; color: var(--text-light); }
+        .empty { color: var(--text-light); font-style: italic; }
+        .confidential {
+            text-align: center;
+            padding: 20px;
+            color: var(--highlight);
+            font-weight: 600;
+            font-size: 0.9em;
+            border-top: 2px solid var(--highlight);
+            margin-top: 30px;
+        }
+        @media print {
+            body { background: white; }
+            .section { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="report-header">
+    <h1>{{ profile.display_name }}</h1>
+    <div class="subtitle">Person Profile Investigation Report</div>
+    <div class="meta">
+        Generated: {{ generated_at }} | Profile ID: {{ profile.id }} |
+        Sources: {{ profile.source_count }} | Data Points: {{ profile.data_points_count }}
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Identity -->
+    <div class="section">
+        <div class="section-header">Identity</div>
+        <div class="section-body">
+            <div class="field">
+                <div class="field-label">Full Name</div>
+                <div class="field-value">{{ profile.display_name }}</div>
+            </div>
+            {% if profile.aliases %}
+            <div class="field">
+                <div class="field-label">Aliases / Also Known As</div>
+                <div class="field-value">
+                    {% for alias in profile.aliases %}
+                    <span class="tag">{{ alias }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% if profile.date_of_birth %}
+            <div class="field">
+                <div class="field-label">Date of Birth</div>
+                <div class="field-value">{{ profile.date_of_birth }}</div>
+            </div>
+            {% endif %}
+            {% if profile.age %}
+            <div class="field">
+                <div class="field-label">Age</div>
+                <div class="field-value">{{ profile.age }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="section">
+        <div class="section-header">Contact Information</div>
+        <div class="section-body">
+            {% if profile.emails %}
+            <div class="field">
+                <div class="field-label">Email Addresses</div>
+                <div class="field-value">
+                    <table>
+                        <tr><th>Email</th><th>Source</th><th>Breaches</th></tr>
+                        {% for email in profile.emails %}
+                        <tr>
+                            <td>{{ email.email }}</td>
+                            <td>{{ email.source.value if email.source else 'N/A' }}</td>
+                            <td>
+                                {% for breach in email.breaches %}
+                                <span class="tag breach">{{ breach }}</span>
+                                {% endfor %}
+                                {% if not email.breaches %}<span class="empty">None known</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if profile.phones %}
+            <div class="field">
+                <div class="field-label">Phone Numbers</div>
+                <div class="field-value">
+                    <table>
+                        <tr><th>Number</th><th>Type</th><th>Carrier</th></tr>
+                        {% for phone in profile.phones %}
+                        <tr>
+                            <td>{{ phone.number }}</td>
+                            <td>{{ phone.phone_type or 'Unknown' }}</td>
+                            <td>{{ phone.carrier or 'Unknown' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if profile.addresses %}
+            <div class="field">
+                <div class="field-label">Addresses</div>
+                <div class="field-value">
+                    {% for addr in profile.addresses %}
+                    <div>{{ addr.one_line() }}{% if addr.current %} <span class="tag">Current</span>{% endif %}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if not profile.emails and not profile.phones and not profile.addresses %}
+            <p class="empty">No contact information found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Online Presence -->
+    <div class="section">
+        <div class="section-header">Online Presence</div>
+        <div class="section-body">
+            {% if profile.social_profiles %}
+            {% for sp in profile.social_profiles %}
+            <div class="social-card">
+                <div class="platform">{{ sp.platform }}</div>
+                {% if sp.username %}<div>@{{ sp.username }}</div>{% endif %}
+                {% if sp.display_name %}<div><strong>{{ sp.display_name }}</strong></div>{% endif %}
+                {% if sp.bio %}<div>{{ sp.bio }}</div>{% endif %}
+                {% if sp.url %}<div><a href="{{ sp.url }}">{{ sp.url }}</a></div>{% endif %}
+                <div class="stats">
+                    {% if sp.followers is not none %}Followers: {{ sp.followers }} | {% endif %}
+                    {% if sp.following is not none %}Following: {{ sp.following }} | {% endif %}
+                    {% if sp.posts_count is not none %}Posts/Repos: {{ sp.posts_count }} | {% endif %}
+                    {% if sp.joined_date %}Joined: {{ sp.joined_date }}{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="empty">No social profiles found.</p>
+            {% endif %}
+
+            {% if profile.websites %}
+            <div class="field" style="margin-top: 16px;">
+                <div class="field-label">Websites</div>
+                <div class="field-value">
+                    {% for url in profile.websites[:20] %}
+                    <div><a href="{{ url }}">{{ url }}</a></div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Professional -->
+    <div class="section">
+        <div class="section-header">Professional Background</div>
+        <div class="section-body">
+            {% if profile.employment %}
+            <div class="field">
+                <div class="field-label">Employment History</div>
+                <div class="field-value">
+                    <table>
+                        <tr><th>Company</th><th>Title</th><th>Period</th><th>Status</th></tr>
+                        {% for emp in profile.employment %}
+                        <tr>
+                            <td>{{ emp.company }}</td>
+                            <td>{{ emp.title or 'N/A' }}</td>
+                            <td>{{ emp.start_date or '?' }} - {{ emp.end_date or 'Present' if emp.current else emp.end_date or '?' }}</td>
+                            <td>{% if emp.current %}<span class="tag">Current</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if profile.education %}
+            <div class="field">
+                <div class="field-label">Education</div>
+                <div class="field-value">
+                    <table>
+                        <tr><th>Institution</th><th>Degree</th><th>Field</th><th>Years</th></tr>
+                        {% for ed in profile.education %}
+                        <tr>
+                            <td>{{ ed.institution }}</td>
+                            <td>{{ ed.degree or 'N/A' }}</td>
+                            <td>{{ ed.field_of_study or 'N/A' }}</td>
+                            <td>{{ ed.start_year or '?' }} - {{ ed.end_year or '?' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if not profile.employment and not profile.education %}
+            <p class="empty">No professional information found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Corporate Records -->
+    {% if profile.corporate_records %}
+    <div class="section">
+        <div class="section-header">Corporate Affiliations</div>
+        <div class="section-body">
+            <table>
+                <tr><th>Company</th><th>Role</th><th>Jurisdiction</th><th>Status</th></tr>
+                {% for cr in profile.corporate_records %}
+                <tr>
+                    <td>
+                        {% if cr.url %}<a href="{{ cr.url }}">{{ cr.company_name }}</a>{% else %}{{ cr.company_name }}{% endif %}
+                    </td>
+                    <td>{{ cr.role or 'N/A' }}</td>
+                    <td>{{ cr.jurisdiction or 'N/A' }}</td>
+                    <td>{{ cr.status or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Domain Records -->
+    {% if profile.domains %}
+    <div class="section">
+        <div class="section-header">Domain Registrations</div>
+        <div class="section-body">
+            <table>
+                <tr><th>Domain</th><th>Registrant</th><th>Created</th><th>Registrar</th></tr>
+                {% for d in profile.domains %}
+                <tr>
+                    <td>{{ d.domain }}</td>
+                    <td>{{ d.registrant_name or d.registrant_org or 'Redacted' }}</td>
+                    <td>{{ d.creation_date or 'N/A' }}</td>
+                    <td>{{ d.registrar or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Court Records -->
+    {% if profile.court_records %}
+    <div class="section">
+        <div class="section-header">Court / Legal Records</div>
+        <div class="section-body">
+            <table>
+                <tr><th>Case</th><th>Court</th><th>Filed</th><th>Status</th></tr>
+                {% for cr in profile.court_records %}
+                <tr>
+                    <td>
+                        {% if cr.url %}<a href="{{ cr.url }}">{{ cr.description or cr.case_number or 'Case' }}</a>{% else %}{{ cr.description or cr.case_number or 'Case' }}{% endif %}
+                    </td>
+                    <td>{{ cr.court or 'N/A' }}</td>
+                    <td>{{ cr.filing_date or 'N/A' }}</td>
+                    <td>{{ cr.status or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Data Sources -->
+    <div class="section">
+        <div class="section-header">Data Sources Searched</div>
+        <div class="section-body">
+            {% for source in profile.sources_searched %}
+            <span class="tag source">{{ source.value }}</span>
+            {% endfor %}
+            <div style="margin-top: 12px; font-size: 0.85em; color: var(--text-light);">
+                Total data points collected: {{ profile.data_points_count }}
+            </div>
+        </div>
+    </div>
+
+    <div class="confidential">
+        CONFIDENTIAL - FOR AUTHORIZED INVESTIGATION USE ONLY<br>
+        This report was generated by Digger and contains information from public sources.
+    </div>
+
+</div>
+</body>
+</html>
